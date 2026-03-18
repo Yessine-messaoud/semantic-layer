@@ -1,0 +1,105 @@
+net_revenue:
+  label: "Net Revenue"
+  aliases:
+    - "revenue"
+    - "chiffre d'affaires"
+    - "CA net"
+    - "sales"
+    - "total revenue"
+    - "revenus nets"
+    - "net revenue"
+    - "revenu net"
+  expression: "SUM(orders.amount_usd) - SUM(refunds.amount_usd)"
+  table_refs:
+    - "orders"
+    - "refunds"
+  aggregation: SUM
+  format: "currency:USD"
+
+gross_revenue:
+  label: "Gross Revenue"
+  aliases:
+    - "gross sales"
+    - "total sales"
+    - "CA brut"
+  expression: "SUM(orders.amount_usd)"
+  table_refs:
+    - "orders"
+  aggregation: SUM
+  format: "currency:USD"
+
+active_customers:
+  label: "Active Customers"
+  aliases:
+    - "clients actifs"
+    - "active users"
+    - "unique customers"
+    - "customer count"
+    - "nombre de clients"
+    - "active customers"
+    - "nb clients"
+  expression: "COUNT(DISTINCT customers.id)"
+  table_refs:
+    - "customers"
+  aggregation: COUNT_DISTINCT
+  format: "integer"
+
+average_order_value:
+  label: "Average Order Value"
+  aliases:
+    - "AOV"
+    - "avg order"
+    - "commande moyenne"
+  expression: "SUM(orders.amount_usd) / COUNT(DISTINCT orders.id)"
+  table_refs:
+    - "orders"
+  aggregation: CUSTOM
+  format: "currency:USD"
+
+total_orders:
+  label: "Total Orders"
+  aliases:
+    - "order count"
+    - "nombre de commandes"
+    - "how many orders"
+  expression: "COUNT(DISTINCT orders.id)"
+  table_refs:
+    - "orders"
+  aggregation: COUNT_DISTINCT
+  format: "integer"
+
+product_count:
+  label: "Product Count"
+  aliases:
+    - "nombre de produits"
+    - "how many products"
+    - "product inventory"
+  expression: "COUNT(DISTINCT products.id)"
+  table_refs:
+    - "products"
+  aggregation: COUNT_DISTINCT
+  format: "integer"
+
+refund_rate:
+  label: "Refund Rate"
+  aliases:
+    - "taux de remboursement"
+    - "cancellation rate"
+  expression: "SUM(refunds.amount_usd) / SUM(orders.amount_usd)"
+  table_refs:
+    - "orders"
+    - "refunds"
+  aggregation: CUSTOM
+  format: "percentage"
+
+average_items_per_order:
+  label: "Avg Items per Order"
+  aliases:
+    - "articles par commande"
+    - "order size"
+  expression: "SUM(order_items.quantity) / COUNT(DISTINCT orders.id)"
+  table_refs:
+    - "orders"
+    - "order_items"
+  aggregation: CUSTOM
+  format: "decimal"

@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: semantic-layer-postgres
+    environment:
+      POSTGRES_DB: analytics
+      POSTGRES_USER: cube
+      POSTGRES_PASSWORD: cube
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  cube:
+    image: cubejs/cube:latest
+    container_name: semantic-layer-cube
+    depends_on:
+      - postgres
+    ports:
+      - "4000:4000"
+    environment:
+      CUBEJS_DEV_MODE: 'true'
+      CUBEJS_API_SECRET: dev-secret
+      CUBEJS_DB_TYPE: postgres
+      CUBEJS_DB_HOST: postgres
+      CUBEJS_DB_PORT: 5432
+      CUBEJS_DB_NAME: analytics
+      CUBEJS_DB_USER: cube
+      CUBEJS_DB_PASS: cube
+    volumes:
+      - ./cube/conf:/cube/conf
+
+volumes:
+  pgdata:

@@ -1,0 +1,119 @@
+region:
+  label: "Region"
+  aliases:
+    - "zone"
+    - "area"
+    - "territoire"
+    - "pays"
+    - "country"
+  column_ref: "customers.region_code"
+  table_ref: "customers"
+  data_type: string
+
+product_category:
+  label: "Product Category"
+  aliases:
+    - "category"
+    - "catégorie produit"
+    - "type produit"
+    - "product type"
+  column_ref: "products.category"
+  table_ref: "products"
+  data_type: string
+
+product_subcategory:
+  label: "Product Subcategory"
+  aliases:
+    - "subcategory"
+    - "sous-catégorie"
+    - "item type"
+  column_ref: "products.subcategory"
+  table_ref: "products"
+  data_type: string
+
+order_date:
+  label: "Order Date"
+  aliases:
+    - "date"
+    - "period"
+    - "mois"
+    - "trimestre"
+    - "when"
+  column_ref: "orders.created_at"
+  table_ref: "orders"
+  data_type: date
+
+customer_segment:
+  label: "Customer Segment"
+  aliases:
+    - "segment"
+    - "customer type"
+    - "type client"
+    - "business segment"
+  column_ref: "customers.segment"
+  table_ref: "customers"
+  data_type: enum
+  enum_values:
+    - "SMB"
+    - "MID"
+    - "ENT"
+
+customer_name:
+  label: "Customer Name"
+  aliases:
+    - "customer"
+    - "client"
+    - "company"
+  column_ref: "customers.name"
+  table_ref: "customers"
+  data_type: string
+
+product_name:
+  label: "Product Name"
+  aliases:
+    - "product"
+    - "produit"
+    - "item"
+  column_ref: "products.name"
+  table_ref: "products"
+  data_type: string
+
+order_status:
+  label: "Order Status"
+  aliases:
+    - "status"
+    - "statut commande"
+    - "order state"
+  column_ref: "orders.status"
+  table_ref: "orders"
+  data_type: enum
+  enum_values:
+    - "pending"
+    - "confirmed"
+    - "shipped"
+    - "delivered"
+    - "cancelled"
+
+salesperson_name:
+  label: "Salesperson"
+  aliases:
+    - "sales rep"
+    - "vendeur"
+    - "account manager"
+  column_ref: "salespeople.name"
+  table_ref: "salespeople"
+  data_type: string
+
+refund_status:
+  label: "Refund Status"
+  aliases:
+    - "remboursement"
+    - "return status"
+  column_ref: "refunds.status"
+  table_ref: "refunds"
+  data_type: enum
+  enum_values:
+    - "initiated"
+    - "approved"
+    - "rejected"
+    - "completed"

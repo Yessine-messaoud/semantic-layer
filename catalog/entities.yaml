@@ -1,0 +1,136 @@
+entities:
+  - name: Customer
+    table: customers
+    primary_key: id
+    attributes:
+      - name: name
+        column: name
+        type: string
+      - name: region
+        column: region_code
+        type: string
+      - name: segment
+        column: segment
+        type: enum
+        values: [SMB, MID, ENT]
+      - name: created_at
+        column: created_at
+        type: date
+
+  - name: Order
+    table: orders
+    primary_key: id
+    attributes:
+      - name: amount
+        column: amount_usd
+        type: decimal
+      - name: created_at
+        column: created_at
+        type: date
+      - name: status
+        column: status
+        type: enum
+        values: [pending, confirmed, shipped, delivered, cancelled]
+
+  - name: Product
+    table: products
+    primary_key: id
+    attributes:
+      - name: name
+        column: name
+        type: string
+      - name: category
+        column: category
+        type: string
+      - name: subcategory
+        column: subcategory
+        type: string
+      - name: price
+        column: price_usd
+        type: decimal
+
+  - name: OrderItem
+    table: order_items
+    primary_key: id
+    attributes:
+      - name: quantity
+        column: quantity
+        type: integer
+      - name: unit_price
+        column: unit_price_usd
+        type: decimal
+
+  - name: Refund
+    table: refunds
+    primary_key: id
+    attributes:
+      - name: amount
+        column: amount_usd
+        type: decimal
+      - name: reason
+        column: reason
+        type: string
+      - name: status
+        column: status
+        type: enum
+        values: [initiated, approved, rejected, completed]
+
+  - name: Salesperson
+    table: salespeople
+    primary_key: id
+    attributes:
+      - name: name
+        column: name
+        type: string
+      - name: territory
+        column: territory
+        type: string
+
+relationships:
+  - from: Customer
+    to: Order
+    name: PLACED
+    cardinality: "1:N"
+    join_type: LEFT
+    on_clause: "orders.customer_id = customers.id"
+    via_table: orders
+
+  - from: Order
+    to: OrderItem
+    name: CONTAINS
+    cardinality: "1:N"
+    join_type: INNER
+    on_clause: "order_items.order_id = orders.id"
+    via_table: order_items
+
+  - from: OrderItem
+    to: Product
+    name: REFERENCES
+    cardinality: "N:1"
+    join_type: INNER
+    on_clause: "order_items.product_id = products.id"
+    via_table: order_items
+
+  - from: Order
+    to: Refund
+    name: HAS_REFUND
+    cardinality: "1:N"
+    join_type: LEFT
+    on_clause: "refunds.order_id = orders.id"
+    via_table: refunds
+
+  - from: Order
+    to: Salesperson
+    name: MANAGED_BY
+    cardinality: "N:1"
+    join_type: LEFT
+    on_clause: "orders.salesperson_id = salespeople.id"
+    via_table: orders
+
+  - from: Product
+    to: OrderItem
+    name: APPEARS_IN
+    cardinality: "1:N"
+    join_type: LEFT
+    on_clause: "order_items.product_id = products.id"
+    via_table: order_items

@@ -1,0 +1,339 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.section { margin-bottom: 1.5rem; }
+.section-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 0 8px 0;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  margin-bottom: 10px;
+}
+.section-label {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.07em;
+  color: var(--color-text-tertiary); text-transform: uppercase;
+}
+.section-count {
+  font-size: 11px; padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--color-background-secondary);
+  color: var(--color-text-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+}
+.progress-bar {
+  flex: 1; height: 3px;
+  background: var(--color-border-tertiary);
+  border-radius: 2px; overflow: hidden;
+}
+.progress-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+
+.todo-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 10px; border-radius: var(--border-radius-md);
+  cursor: pointer; transition: background 0.15s;
+  border: 0.5px solid transparent;
+}
+.todo-item:hover { background: var(--color-background-secondary); }
+.todo-item.done { opacity: 0.5; }
+
+.checkbox {
+  width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; margin-top: 1px;
+  border: 0.5px solid var(--color-border-secondary);
+  background: var(--color-background-primary);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.todo-item.done .checkbox {
+  background: var(--color-background-success);
+  border-color: var(--color-border-success);
+}
+.checkmark {
+  width: 8px; height: 8px; opacity: 0;
+  transition: opacity 0.15s;
+}
+.todo-item.done .checkmark { opacity: 1; }
+
+.todo-content { flex: 1; min-width: 0; }
+.todo-title {
+  font-size: 14px; color: var(--color-text-primary);
+  line-height: 1.4;
+}
+.todo-item.done .todo-title {
+  text-decoration: line-through;
+  color: var(--color-text-tertiary);
+}
+.todo-meta {
+  display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap;
+}
+.badge {
+  font-size: 11px; padding: 2px 7px; border-radius: 10px; font-weight: 500;
+  border: 0.5px solid;
+}
+.badge-tool {
+  background: var(--color-background-info);
+  color: var(--color-text-info);
+  border-color: var(--color-border-info);
+}
+.badge-prio-high {
+  background: #FCEBEB; color: #A32D2D; border-color: #F09595;
+}
+.badge-prio-med {
+  background: #FAEEDA; color: #854F0B; border-color: #EF9F27;
+}
+.badge-prio-low {
+  background: #EAF3DE; color: #3B6D11; border-color: #97C459;
+}
+.badge-effort {
+  background: var(--color-background-secondary);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-tertiary);
+}
+
+.filters {
+  display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap;
+}
+.filter-btn {
+  font-size: 12px; padding: 4px 12px;
+  border-radius: 20px; cursor: pointer;
+  border: 0.5px solid var(--color-border-secondary);
+  background: var(--color-background-primary);
+  color: var(--color-text-secondary);
+  transition: all 0.15s;
+}
+.filter-btn.active {
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-primary);
+}
+
+.summary {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 10px 14px;
+}
+.stat-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 3px; }
+.stat-value { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+</style>
+
+<div style="padding: 1rem 0;">
+
+<div class="summary" id="summary">
+  <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value" id="s-total">0</div></div>
+  <div class="stat-card"><div class="stat-label">Complétées</div><div class="stat-value" id="s-done" style="color:var(--color-text-success)">0</div></div>
+  <div class="stat-card"><div class="stat-label">Restantes</div><div class="stat-value" id="s-left">0</div></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="setFilter('all',this)">Tout</button>
+  <button class="filter-btn" onclick="setFilter('high',this)">Priorité haute</button>
+  <button class="filter-btn" onclick="setFilter('todo',this)">À faire</button>
+  <button class="filter-btn" onclick="setFilter('done',this)">Complétées</button>
+</div>
+
+<div id="todo-list"></div>
+
+</div>
+
+<script>
+const TASKS = [
+  {
+    section: "Fixes critiques — avant Viz Planner",
+    color: "#E24B4A",
+    items: [
+      {
+        id: 1, title: "Étendre StructuredIntent.action avec rank, correlate, distribute",
+        tool: "GitHub Copilot", effort: "15 min", prio: "high",
+        detail: "Modifier types.ts — ajouter les 3 nouveaux literals à l'union type"
+      },
+      {
+        id: 2, title: "Ajouter cardinality et via_table dans RequiredJoin",
+        tool: "GitHub Copilot", effort: "30 min", prio: "high",
+        detail: "Modifier types.ts + entities.yaml + graph_resolver.ts pour propager la cardinalité"
+      },
+      {
+        id: 3, title: "Mettre à jour les tests pour les nouveaux types",
+        tool: "Vitest / Jest", effort: "30 min", prio: "high",
+        detail: "Adapter les 12 tests existants + ajouter cas rank et correlate"
+      }
+    ]
+  },
+  {
+    section: "Amélioration merger — pondération dynamique",
+    color: "#BA7517",
+    items: [
+      {
+        id: 4, title: "Remplacer le merge 60/40 fixe par pondération proportionnelle",
+        tool: "GitHub Copilot", effort: "1h", prio: "med",
+        detail: "merger.ts — confidence = (classicResolved/total)*classicScore + (graphResolved/total)*graphScore"
+      },
+      {
+        id: 5, title: "Tester les edge cases du nouveau merge (1/3 classic, 2/3 graph)",
+        tool: "Vitest / Jest", effort: "30 min", prio: "med",
+        detail: "Vérifier que le score reflète la proportion réelle de résolution"
+      }
+    ]
+  },
+  {
+    section: "Async refactor — préparation Cube.dev",
+    color: "#185FA5",
+    items: [
+      {
+        id: 6, title: "Passer resolve() en Promise<ResolvedSemanticContext>",
+        tool: "GitHub Copilot", effort: "2h", prio: "med",
+        detail: "index.ts + classic_resolver + graph_resolver — tout passe en async/await"
+      },
+      {
+        id: 7, title: "Adapter tous les tests pour l'API async",
+        tool: "Vitest / Jest", effort: "1h", prio: "med",
+        detail: "Ajouter await partout, vérifier les timeouts"
+      }
+    ]
+  },
+  {
+    section: "Intégration Cube.dev — couche classique",
+    color: "#1D9E75",
+    items: [
+      {
+        id: 8, title: "Lancer Cube.dev + Postgres avec docker-compose",
+        tool: "Docker Compose", effort: "30 min", prio: "med",
+        detail: "docker-compose.yml avec cubejs/cube:latest + postgres:16, volumes pour /cube/conf"
+      },
+      {
+        id: 9, title: "Migrer metrics.yaml vers le format Cube (schema files)",
+        tool: "Cube.dev", effort: "2h", prio: "med",
+        detail: "Convertir les 9 métriques en cube schema JS/YAML, mapper les measures et dimensions"
+      },
+      {
+        id: 10, title: "Brancher classic_resolver sur l'API REST Cube",
+        tool: "Cube.dev + TypeScript", effort: "3h", prio: "med",
+        detail: "Remplacer le lookup YAML par des appels à localhost:4000/cubejs-api/v1/meta"
+      },
+      {
+        id: 11, title: "Tester la résolution end-to-end via Cube Playground",
+        tool: "Cube.dev Playground", effort: "1h", prio: "med",
+        detail: "Vérifier que les métriques resolvent correctement avec des vraies données"
+      }
+    ]
+  },
+  {
+    section: "Robustesse catalog — reload & types",
+    color: "#534AB7",
+    items: [
+      {
+        id: 12, title: "Ajouter reloadCatalogs() dans HybridSemanticLayer",
+        tool: "GitHub Copilot", effort: "1h", prio: "low",
+        detail: "Méthode publique async pour rechargement à chaud sans restart"
+      },
+      {
+        id: 13, title: "Corriger getMetricDefinition() pour retourner MetricDefinition | undefined",
+        tool: "GitHub Copilot", effort: "10 min", prio: "low",
+        detail: "Éviter les exceptions non typées sur les lookups absents"
+      },
+      {
+        id: 14, title: "Ajouter watchCatalogs() optionnel pour le dev",
+        tool: "Node.js fs.watch", effort: "1h", prio: "low",
+        detail: "Polling toutes les 30s sur les fichiers YAML en mode dev"
+      }
+    ]
+  }
+];
+
+let filter = 'all';
+const done = new Set(JSON.parse(localStorage && localStorage.getItem && localStorage.getItem('sl-done') || '[]'));
+
+function saveState() {
+  try { localStorage && localStorage.setItem && localStorage.setItem('sl-done', JSON.stringify([...done])); } catch(e){}
+}
+
+function prioClass(p) {
+  return p === 'high' ? 'badge-prio-high' : p === 'med' ? 'badge-prio-med' : 'badge-prio-low';
+}
+function prioLabel(p) {
+  return p === 'high' ? 'Haute' : p === 'med' ? 'Moyenne' : 'Basse';
+}
+
+function toggle(id) {
+  if (done.has(id)) done.delete(id); else done.add(id);
+  saveState();
+  render();
+}
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function render() {
+  const list = document.getElementById('todo-list');
+  list.innerHTML = '';
+
+  let totalAll = 0, doneAll = 0;
+
+  TASKS.forEach(section => {
+    const items = section.items.filter(t => {
+      if (filter === 'high') return t.prio === 'high';
+      if (filter === 'todo') return !done.has(t.id);
+      if (filter === 'done') return done.has(t.id);
+      return true;
+    });
+    if (!items.length) return;
+
+    totalAll += section.items.length;
+    doneAll += section.items.filter(t => done.has(t.id)).length;
+
+    const secDone = section.items.filter(t => done.has(t.id)).length;
+    const secTotal = section.items.length;
+    const pct = Math.round(secDone / secTotal * 100);
+
+    const sec = document.createElement('div');
+    sec.className = 'section';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'section-header';
+    hdr.innerHTML = `
+      <span class="section-label">${section.section}</span>
+      <span class="section-count">${secDone}/${secTotal}</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${section.color};opacity:0.7"></div></div>
+    `;
+    sec.appendChild(hdr);
+
+    items.forEach(t => {
+      const isDone = done.has(t.id);
+      const item = document.createElement('div');
+      item.className = 'todo-item' + (isDone ? ' done' : '');
+      item.onclick = () => toggle(t.id);
+      item.innerHTML = `
+        <div class="checkbox">
+          <svg class="checkmark" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 4L3 6L7 2" stroke="var(--color-text-success)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="todo-content">
+          <div class="todo-title">${t.title}</div>
+          <div class="todo-meta">
+            <span class="badge badge-tool">${t.tool}</span>
+            <span class="badge ${prioClass(t.prio)}">${prioLabel(t.prio)}</span>
+            <span class="badge badge-effort">${t.effort}</span>
+          </div>
+        </div>
+      `;
+      sec.appendChild(item);
+    });
+
+    list.appendChild(sec);
+  });
+
+  document.getElementById('s-total').textContent = totalAll;
+  document.getElementById('s-done').textContent = doneAll;
+  document.getElementById('s-left').textContent = totalAll - doneAll;
+}
+
+render();
+</script>
